@@ -223,5 +223,9 @@ LeoHR.Server/
 9. **HR-editable seed data** goes in raw SQL in a migration's `Up()`, not `HasData` (a later seed change overwrites HR's edits). `HasData` is only for read-only lists.
 10. **API dates:** a moment in time (`CreatedAt`, `SentAt`, `ApprovedAt`, …) is a UTC `DateTime` (ISO 8601 with `Z`); the client converts it to local time for display. A calendar day with no time (`StartDate`, `DueDate`, `AccomplishedOn`, `Birthday`, …) is a `DateOnly` (`"2026-11-19"`) — as a UTC timestamp it can show up as the day before. `LevelStartDate` is a `DateTime` for historical reasons; keep it.
 11. **Paging:** lists that keep growing (promotions, employees, onboarding tasks) take a filter model derived from `BaseFilterModel` (`PageNumber`, `PageSize`) `[FromQuery]` and return `PagedResult<T>` (`Shared/Models/Filter/`). Small or bounded lists (settings, options, a type's flows, the template library) return a plain `List<T>`.
+12. **"Today" is the caller's date:** the server runs in UTC, so an endpoint that compares with today takes `[FromQuery, BindRequired] DateOnly today` (the client's local date, `yyyy-MM-dd`) and never falls back to the server's date.
 
-When this file and the code disagree, follow the pattern the code uses and update this file.
+When this file and the code disagree, follow the pattern the code uses and update this file — except where
+`docs/api-conventions.md` records a ticket decision; that spec wins over older code.
+
+Read-endpoint conventions and the ticket checklist: @docs/api-conventions.md
